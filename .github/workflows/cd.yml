@@ -30,7 +30,7 @@ permissions:
     contents: write
 
 concurrency:
-    group: release-${{ inputs.version }}
+    group: cd-release
     cancel-in-progress: false
 
 jobs:
@@ -48,8 +48,10 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
                   RELEASE_DESCRIPTION: ${{ inputs.release_description }}
+                  RELEASE_NAME: ${{ inputs.release_name }}
+                  VERSION_INPUT: ${{ inputs.version }}
               run: |
-                  version="${{ inputs.version }}"
+                  version="$VERSION_INPUT"
                   version="${version// /}"
                   if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
                     echo "::error::Invalid version format. Use semantic version format like 1.2.0"
@@ -67,7 +69,7 @@ jobs:
 
                   gh release create "$TAG" \
                     --repo "${{ github.repository }}" \
-                    --title "${{ inputs.release_name }}" \
+                    --title "$RELEASE_NAME" \
                     --notes-file /tmp/notes.md \
                     --generate-notes \
                     $EXTRA

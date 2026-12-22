@@ -11,6 +11,8 @@ export function useSSE<T>(url: string | null, initial: T): T {
   const [data, setData] = useState<T>(initial);
 
   useEffect(() => {
+    // Drop the previous stream's last frame so it never shows for a new one.
+    setData(initial);
     if (!url) return;
 
     const source = new EventSource(url);

@@ -61,3 +61,10 @@ export function getLastWatchedEpisode(series: Parameters<typeof getNextUnwatched
     return e.episodeNumber > max.episodeNumber ? e : max;
   });
 }
+
+/** Linear ETA for a transcode. Returns null until there is enough progress to extrapolate. */
+export function formatEta(elapsedMs: number, progress: number): string | null {
+  if (progress < 5 || progress >= 100) return null;
+  const seconds = Math.ceil((elapsedMs * (100 - progress)) / progress / 1000);
+  return seconds < 60 ? `~${seconds}s restantes` : `~${Math.ceil(seconds / 60)} min restantes`;
+}

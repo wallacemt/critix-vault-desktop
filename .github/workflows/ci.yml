@@ -55,6 +55,12 @@ jobs:
       - name: Build web app
         run: bun run build
 
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Tests
+        run: for f in src/__tests__/*.test.ts; do bun "$f" || exit 1; done
+
       # - name: Cargo check (Tauri)
       #   working-directory: src-tauri
       #   run: cargo check

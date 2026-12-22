@@ -17,11 +17,11 @@ bun run tauri:dev        # Full Tauri app in dev mode (spawns Next.js + Tauri wi
 bun run build:app        # prisma generate + tauri build (production installer)
 bun run build            # Next.js standalone build only
 
-# Type-check (no separate test suite)
-npx tsc --noEmit
+# Type-check
+bun run typecheck
 
-# Lint
-bun run lint
+# Tests (plain assert scripts)
+for f in src/__tests__/*.test.ts; do bun "$f"; done
 
 # Database migrations (development only — production runs them automatically at startup)
 npx prisma migrate dev --name <migration_name>

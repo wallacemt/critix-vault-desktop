@@ -17,11 +17,11 @@ bun run tauri:dev        # Full Tauri app in dev mode (spawns Next.js + Tauri wi
 bun run build:app        # prisma generate + tauri build (production installer)
 bun run build            # Next.js standalone build only
 
-# Type-check (no separate test suite)
-npx tsc --noEmit
+# Type-check
+bun run typecheck
 
-# Lint
-bun run lint
+# Tests (plain assert scripts)
+for f in src/__tests__/*.test.ts; do bun "$f"; done
 
 # Database migrations (development only — production runs them automatically at startup)
 npx prisma migrate dev --name <migration_name>
@@ -105,3 +105,13 @@ All streaming goes through Next.js API routes, not Tauri:
 - **TMDB** — movie/series metadata and images. API key in `.env.local` as `NEXT_PUBLIC_TMDB_API_KEY` (not in this repo's example).
 - **Critix API** — custom backend for additional metadata. Base URL: `NEXT_PUBLIC_CRITIX_API_URL`.
 - Requests to external APIs go through `GET /api/external/[...path]` (proxy route) to avoid CORS in the WebView.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

@@ -139,7 +139,7 @@ docs: atualiza guia de configuração do ambiente
 ### 4. Checklist antes do PR
 
 ```bash
-npm run lint          # zero erros de lint
+bun run typecheck     # zero erros de TypeScript
 npx tsc --noEmit      # zero erros TypeScript
 npm run tauri build   # build de produção sem erros
 ```
@@ -193,7 +193,7 @@ Use o seguinte template ao descrever seu PR:
 - Passo a passo para validar a mudança
 
 ## Checklist
-- [ ] lint e TypeScript sem erros
+- [ ] TypeScript e testes sem erros
 - [ ] build passou
 - [ ] testei manualmente o fluxo afetado
 - [ ] documentação atualizada (se aplicável)

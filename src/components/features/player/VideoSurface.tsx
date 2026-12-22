@@ -1,5 +1,6 @@
 "use client";
 
+import { formatEta } from "@/utils/mediaUtils";
 import { useEffect, useRef, useCallback, useMemo, useState } from "react";
 import {
   MediaPlayer,
@@ -220,6 +221,8 @@ export function VideoSurface({ item, onEnded, onClose: _onClose, onUnsupported }
       : null,
     { progress: 0 },
   ).progress;
+  const transcodeStartedAtRef = useRef(0);
+  const transcodeEta = formatEta(Date.now() - transcodeStartedAtRef.current, transcodeProgress);
   const { playbackRate, setPlaybackRate } = usePlayerStore();
 
   // ── Speed control ────────────────────────────────────────────────────────────
@@ -379,6 +382,7 @@ export function VideoSurface({ item, onEnded, onClose: _onClose, onUnsupported }
       const selectedStream = audioStreams.find((s) => s.relativeIndex === selectedAudioIndex) ?? null;
       const selectedCodec = selectedStream?.codec ?? probe.audioCodec ?? "unknown";
       setActiveAudioStream(selectedStream);
+      transcodeStartedAtRef.current = Date.now();
       setTranscode({ status: "transcoding", codec: selectedCodec });
 
       // Generate sessionId client-side so the progress SSE stream can subscribe immediately.
@@ -644,6 +648,7 @@ export function VideoSurface({ item, onEnded, onClose: _onClose, onUnsupported }
               <span>
                 Preparando áudio ({(transcode as { codec: string }).codec.toUpperCase()} → AAC)
                 {transcodeProgress > 0 ? ` — ${transcodeProgress}%` : " — sem som até finalizar..."}
+                {transcodeEta && ` · ${transcodeEta}`}
               </span>
             </div>
             {/* Progress bar — fills based on reported %, indeterminate pulse when 0% */}

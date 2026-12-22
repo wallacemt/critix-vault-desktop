@@ -6,7 +6,7 @@
  */
 
 import assert from "node:assert/strict";
-import { getLastWatchedEpisode } from "../utils/mediaUtils.js";
+import { formatEta, getLastWatchedEpisode } from "../utils/mediaUtils.js";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -134,3 +134,9 @@ function sortByRecentlyWatched<T extends { lastWatchedAt?: string | null }>(item
 
 console.log("TC-007: recently-watched sort ordering — all assertions passed");
 console.log("\nAll tests passed.");
+
+// formatEta: linear extrapolation, silent until 5%
+assert.equal(formatEta(10_000, 0), null);
+assert.equal(formatEta(10_000, 100), null);
+assert.equal(formatEta(10_000, 50), "~10s restantes");
+assert.equal(formatEta(60_000, 25), "~3 min restantes");

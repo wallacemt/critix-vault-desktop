@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * (e.g. no active session yet) — the effect no-ops and returns `initial`.
  */
 export function useSSE<T>(url: string | null, initial: T): T {
-  const [data, setData] = useState<T>(initial);
+  const [frame, setFrame] = useState<{ url: string; data: T } | null>(null);
 
   useEffect(() => {
     if (!url) return;
@@ -16,7 +16,7 @@ export function useSSE<T>(url: string | null, initial: T): T {
     const source = new EventSource(url);
     source.onmessage = (event) => {
       try {
-        setData(JSON.parse(event.data) as T);
+        setFrame({ url, data: JSON.parse(event.data) as T });
       } catch {
         // malformed frame — ignore, next one will land
       }
@@ -25,5 +25,6 @@ export function useSSE<T>(url: string | null, initial: T): T {
     return () => source.close();
   }, [url]);
 
-  return data;
+  // A frame from a previous url never shows for the current one.
+  return frame && frame.url === url ? frame.data : initial;
 }

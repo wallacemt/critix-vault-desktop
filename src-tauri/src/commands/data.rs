@@ -59,17 +59,21 @@ pub fn import_data(json_data: String) -> Result<(), String> {
 // unlike a `write_text_file(path, content)` command, the renderer never gets to
 // name an arbitrary filesystem path, so there's nothing to validate/sandbox here.
 #[tauri::command]
-pub fn export_backup_file(
+pub async fn export_backup_file(
     app: tauri::AppHandle,
     content: String,
     default_file_name: String,
 ) -> Result<bool, String> {
-    let file_path = app
-        .dialog()
-        .file()
-        .set_file_name(&default_file_name)
-        .add_filter("JSON", &["json"])
-        .blocking_save_file();
+    // A blocking dialog on the main thread (where sync commands run) deadlocks the app.
+    let file_path = tokio::task::spawn_blocking(move || {
+        app.dialog()
+            .file()
+            .set_file_name(&default_file_name)
+            .add_filter("JSON", &["json"])
+            .blocking_save_file()
+    })
+    .await
+    .map_err(|e| e.to_string())?;
 
     let Some(file_path) = file_path else {
         return Ok(false);

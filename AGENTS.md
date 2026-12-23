@@ -37,7 +37,7 @@ Tauri 2 (Rust) + Next.js 16 (App Router, `output: standalone`) + React 19 + Tail
 ```bash
 bun run dev           # Next em localhost:3000
 bun run tauri:dev     # app completo
-bunx prisma generate  # antes de build/typecheck em instalação limpa
+bunx prisma generate  # já roda no postinstall do `bun install`
 bun run build         # build do Next
 bun run build:app     # instalador
 for f in src/__tests__/*.test.ts; do bun "$f"; done   # testes (scripts com assert; `bun test` conta 0)
